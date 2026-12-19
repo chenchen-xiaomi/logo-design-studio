@@ -20,14 +20,12 @@
 
 每个角色方向围绕一个产品承诺展开，重点表现清楚、柔和、容易记住的外轮廓。图像提示词会约束角色使用两种主色和一个纯色背景，控制在约 4–7 个大形状，并采用从左下方探出的构图，尽量避免文字、水印、复杂场景和细碎装饰。图像模型会依提示生成，结果可能偏离这些要求，工作室不会自动筛选或修图。
 
-角色方向由文本模型结合产品信息生成；图片由单独选择的图片模型生成。默认方向模型和图片模型均为 SenseNova 的 Lite 型号，也可以切换到 Agnes。当前支持的模型如下：
+角色方向由文本模型结合产品信息生成；图片由单独选择的图片模型生成。当前使用 Jarvis AI 的 GPT-6.1 SOL 生成文本方向，使用 SenseNova U1.6 Lite 生成图片：
 
 | 用途 | 模型 | 提供方 |
 | --- | --- | --- |
-| 文本方向 | SenseNova 6.8 Flash Lite | SenseNova |
-| 文本方向 | Agnes 2.5 Flash | Agnes |
+| 文本方向 | GPT-6.1 SOL | Jarvis AI（OpenAI Responses API） |
 | 角色图片 | SenseNova U1.6 Lite | SenseNova |
-| 角色图片 | Agnes Image 2.0 Flash | Agnes |
 
 具体可用选项取决于服务端配置。线上体验由项目托管者配置共享 API Key，访客无需填写自己的密钥。免费体验额度、模型可用性和服务商限流由对应平台决定，额度用尽或服务商调整规则时，线上生成可能暂时不可用。接口会在单个运行实例内按访问 IP 做短时请求限制，作为基础防护；服务商仍可能施加独立限流。一次生成最多发起六次独立图片请求，每次手动重试也会新增一次请求。
 
@@ -50,8 +48,8 @@ cp .env.example .env
 在 <code>.env</code> 中填写需要使用的模型 Key：
 
 ~~~dotenv
+JARVIS_API_KEY=你的 Jarvis AI Key
 SENSENOVA_API_KEY=你的 SenseNova Key
-AGNES_API_KEY=你的 Agnes Key
 ~~~
 
 启动工作室：
@@ -80,10 +78,10 @@ npm run cf:deploy
 
 首次部署前，使用 Wrangler 登录 Cloudflare，或为当前 shell 设置 <code>CLOUDFLARE_API_TOKEN</code>。部署后，在 Cloudflare Pages 项目的 Settings → Variables and Secrets 中添加以下加密变量：
 
-- <code>SENSENOVA_API_KEY</code>：启用 SenseNova 文本和图片模型。
-- <code>AGNES_API_KEY</code>：启用 Agnes 文本和图片模型。
+- <code>JARVIS_API_KEY</code>：启用 GPT-6.1 SOL 文本模型。
+- <code>SENSENOVA_API_KEY</code>：启用 SenseNova U1.6 Lite 图片模型。
 
-也可以用 <code>wrangler pages secret put SENSENOVA_API_KEY --project-name logo-design-studio</code> 和 <code>wrangler pages secret put AGNES_API_KEY --project-name logo-design-studio</code> 添加。不要将 Key 写进源码、README、<code>.env.example</code> 或 Git 提交。
+也可以用 <code>wrangler pages secret put JARVIS_API_KEY --project-name logo-design-studio</code> 和 <code>wrangler pages secret put SENSENOVA_API_KEY --project-name logo-design-studio</code> 添加。不要将 Key 写进源码、README、<code>.env.example</code> 或 Git 提交。
 
 本地模拟 Pages Functions：
 
@@ -93,7 +91,7 @@ npm run cf:dev
 
 ## Vercel 部署
 
-GitHub 仓库：[chenchen-xiaomi/logo-design-studio](https://github.com/chenchen-xiaomi/logo-design-studio)。仓库也保留了 Vercel 配置。导入项目后，在项目环境变量中设置 <code>SENSENOVA_API_KEY</code> 和/或 <code>AGNES_API_KEY</code>，再部署。只配置一种服务商时，对应的另一组模型会显示为不可用。
+GitHub 仓库：[chenchen-xiaomi/logo-design-studio](https://github.com/chenchen-xiaomi/logo-design-studio)。仓库也保留了 Vercel 配置。导入项目后，在项目环境变量中设置 <code>JARVIS_API_KEY</code> 和 <code>SENSENOVA_API_KEY</code>，再部署。
 
 ## 项目结构
 

@@ -1,14 +1,12 @@
 export const TEXT_MODELS = [
-  { id: 'sensenova-6.8-flash-lite', label: 'SenseNova 6.8 Flash Lite', provider: 'sensenova' },
-  { id: 'agnes-2.5-flash', label: 'Agnes 2.5 Flash', provider: 'agnes' }
+  { id: 'gpt-6.1-sol', label: 'GPT-6.1 SOL · Jarvis AI', provider: 'jarvis' }
 ];
 
 export const IMAGE_MODELS = [
-  { id: 'sensenova-u1.6-lite', label: 'SenseNova U1.6 Lite', provider: 'sensenova' },
-  { id: 'agnes-image-2.0-flash', label: 'Agnes Image 2.0 Flash', provider: 'agnes' }
+  { id: 'sensenova-u1.6-lite', label: 'SenseNova U1.6 Lite', provider: 'sensenova' }
 ];
 
-export const DEFAULT_TEXT_MODEL = 'sensenova-6.8-flash-lite';
+export const DEFAULT_TEXT_MODEL = 'gpt-6.1-sol';
 export const DEFAULT_IMAGE_MODEL = 'sensenova-u1.6-lite';
 
 export function getModel(modelId, type) {
@@ -23,8 +21,13 @@ export function getProviderConfig(provider, env = {}) {
       apiKey: env.SENSENOVA_API_KEY || env.OPENAI_API_KEY || ''
     };
   }
-  if (provider === 'agnes') {
-    return { baseUrl: 'https://apihub.agnes-ai.com/v1', apiKey: env.AGNES_API_KEY || '' };
+  if (provider === 'jarvis') {
+    return {
+      baseUrl: 'https://jarvisai.to/v1',
+      apiKey: env.JARVIS_API_KEY || '',
+      wireApi: 'responses',
+      headers: { 'x-openai-actor-authorization': 'local-image-extension' }
+    };
   }
   return { baseUrl: '', apiKey: '' };
 }

@@ -12,7 +12,7 @@ Logo Design Studio 帮助创作者把产品价值转成亲切、容易识别的�
 
 用户填写产品名称、产品介绍、受众和品牌气质。所选文本模型据此提出三个角色方向；用户选择方向后，所选图片模型逐张生成最多六张方形候选。用户可以比较、复制提示词、下载图片，并将喜欢的结果保存到本机浏览器。
 
-当前可选择 SenseNova 6.8 Flash Lite 或 Agnes 2.5 Flash 生成方向，也可选择 SenseNova U1.6 Lite 或 Agnes Image 2.0 Flash 生成图片。模型服务端是否配置、服务商是否有可用额度，决定对应选项能否使用。
+当前使用 Jarvis AI 的 GPT-6.1 SOL 生成方向，并使用 SenseNova U1.6 Lite 生成图片。模型服务端是否配置、服务商是否有可用额度，决定生成能否使用。
 
 ## 数据与使用方式
 
@@ -36,4 +36,4 @@ brand-character · mascot-design · image-generation · creative-tools · cloudf
 
 ## About in English
 
-Logo Design Studio turns a product brief into brand-character concepts. It proposes three mascot directions, generates up to six image candidates with a selectable model, and keeps saved work in the user's browser. Text and image generation run through SenseNova or Agnes APIs configured on the server.
+Logo Design Studio turns a product brief into brand-character concepts. It proposes three mascot directions with GPT-6.1 SOL through Jarvis AI, generates up to six image candidates with SenseNova, and keeps saved work in the user's browser.

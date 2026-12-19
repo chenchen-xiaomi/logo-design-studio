@@ -70,7 +70,42 @@ function parseJsonContent(content) {
   const cleaned = content.trim()
     .replace(/^\u0060\u0060\u0060(?:json)?\s*/i, '')
     .replace(/\s*\u0060\u0060\u0060$/, '');
-  try { return JSON.parse(cleaned); } catch { return null; }
+  try { return JSON.parse(cleaned); } catch {}
+  const starts = [cleaned.indexOf('{'), cleaned.indexOf('[')].filter((index) => index >= 0);
+  const ends = [cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']')].filter((index) => index >= 0);
+  if (!starts.length || !ends.length) return null;
+  const candidate = cleaned.slice(Math.min(...starts), Math.max(...ends) + 1);
+  try { return JSON.parse(candidate); } catch { return null; }
+}
+
+function extractResponseText(result) {
+  if (typeof result?.output_text === 'string') return result.output_text;
+  const output = Array.isArray(result?.output) ? result.output : [];
+  const text = output.flatMap((item) => Array.isArray(item?.content) ? item.content : [])
+    .map((item) => typeof item?.text === 'string' ? item.text : '')
+    .filter(Boolean)
+    .join('');
+  return text || null;
+}
+
+async function readResponsesText(response) {
+  const contentType = response.headers.get('content-type') || '';
+  const raw = await response.text();
+  if (!contentType.includes('text/event-stream')) {
+    try { return extractResponseText(JSON.parse(raw)); } catch { return null; }
+  }
+  let text = '';
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line.startsWith('data:')) continue;
+    const value = line.slice(5).trim();
+    if (!value || value === '[DONE]') continue;
+    let event;
+    try { event = JSON.parse(value); } catch { continue; }
+    if (typeof event?.delta === 'string') text += event.delta;
+    else if (!text && typeof event?.text === 'string') text = event.text;
+    else if (!text && event?.response) text = extractResponseText(event.response) || '';
+  }
+  return text || null;
 }
 
 function normalizeDirections(value, brief) {
@@ -125,27 +160,41 @@ export async function createDirections(body, env = {}, request) {
     '只返回 JSON，不要 Markdown 或额外解释。格式：{"directions":[{"subject":"角色主体","title":"方向标题","promise":"代表的品牌承诺","silhouette":"轮廓与关键特征","personality":"性格","rationale":"与产品的关联","colors":["#RRGGBB","#RRGGBB"]}]}。'
   ].join('\n');
   let response;
+  const userContent = JSON.stringify({ ...brief, background: BACKGROUNDS.find((item) => item.id === brief.backgroundId)?.name });
   try {
-    response = await fetch(provider.baseUrl + '/chat/completions', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + provider.apiKey.trim() },
-      body: JSON.stringify({
+    const requestBody = model.provider === 'jarvis'
+      ? {
+        model: model.id,
+        input: [
+          { role: 'system', content: [{ type: 'input_text', text: systemPrompt }] },
+          { role: 'user', content: [{ type: 'input_text', text: userContent }] }
+        ],
+        max_output_tokens: 1800,
+        stream: true
+      }
+      : {
         model: model.id,
         messages: [
           { role: 'system', content: systemPrompt },
-          { role: 'user', content: JSON.stringify({ ...brief, background: BACKGROUNDS.find((item) => item.id === brief.backgroundId)?.name }) }
+          { role: 'user', content: userContent }
         ],
         temperature: 0.7,
         max_tokens: 1800
-      }),
+      };
+    response = await fetch(provider.baseUrl + (model.provider === 'jarvis' ? '/responses' : '/chat/completions'), {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + provider.apiKey.trim(), ...(provider.headers || {}) },
+      body: JSON.stringify(requestBody),
       signal: AbortSignal.timeout(40_000)
     });
   } catch (error) {
     return jsonError(502, error?.name === 'TimeoutError' ? '文本模型响应超时，请稍后重试。' : '无法连接文本模型服务。');
   }
   if (!response.ok) return upstreamError(response);
-  const result = await response.json().catch(() => ({}));
-  const directions = normalizeDirections(parseJsonContent(result?.choices?.[0]?.message?.content), brief);
+  const content = model.provider === 'jarvis'
+    ? await readResponsesText(response)
+    : await response.json().then((result) => result?.choices?.[0]?.message?.content).catch(() => null);
+  const directions = normalizeDirections(parseJsonContent(content), brief);
   if (!directions) return jsonError(502, '文本模型返回的角色方向格式不正确，请重试。');
   return { status: 200, body: { directions, model: model.id } };
 }
@@ -168,10 +217,6 @@ export async function createImage(body, env = {}, request) {
   if (rateLimit('images', requestIp(request))) return jsonError(429, '图片生成请求太频繁了，请稍等一分钟再试。');
 
   const payload = { model: model.id, prompt, size: '1024x1024', n: 1 };
-  if (model.provider === 'agnes') {
-    payload.return_base64 = true;
-    payload.extra_body = { response_format: 'b64_json' };
-  }
   let response;
   try {
     response = await fetch(provider.baseUrl + '/images/generations', {
