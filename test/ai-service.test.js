@@ -60,6 +60,25 @@ test('routes the selected SenseNova image model', async () => {
   }
 });
 
+test('routes SenseNova U1.5 Lite through the image generation endpoint', async () => {
+  const originalFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url, options };
+    return new Response(JSON.stringify({ data: [{ url: 'https://images.example/test.png' }] }), { status: 200 });
+  };
+  try {
+    const result = await createImage({ model: 'sensenova-u1.5-lite', prompt: 'A simple mascot' }, { SENSENOVA_API_KEY: 'sense-test' });
+    assert.equal(result.status, 200);
+    assert.equal(result.body.model, 'sensenova-u1.5-lite');
+    assert.equal(result.body.image, 'https://images.example/test.png');
+    assert.equal(captured.url, 'https://token.sensenova.cn/v1/images/generations');
+    assert.equal(JSON.parse(captured.options.body).model, 'sensenova-u1.5-lite');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('rejects unlisted image models before making an upstream request', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error('must not call upstream'); };

@@ -3,7 +3,8 @@ export const TEXT_MODELS = [
 ];
 
 export const IMAGE_MODELS = [
-  { id: 'sensenova-u1.6-lite', label: 'SenseNova U1.6 Lite', provider: 'sensenova' }
+  { id: 'sensenova-u1.6-lite', label: 'SenseNova U1.6 Lite', provider: 'sensenova' },
+  { id: 'sensenova-u1.5-lite', label: 'SenseNova U1.5 Lite', provider: 'sensenova' }
 ];
 
 export const DEFAULT_TEXT_MODEL = 'gpt-6.1-sol';
