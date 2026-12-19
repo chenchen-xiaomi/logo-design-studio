@@ -55,6 +55,7 @@ test('routes the selected SenseNova image model', async () => {
     assert.equal(result.body.image, 'data:image/png;base64,aGVsbG8=');
     assert.equal(captured.url, 'https://token.sensenova.cn/v1/images/generations');
     assert.equal(captured.options.headers.authorization, 'Bearer sense-test');
+    assert.equal(JSON.parse(captured.options.body).watermark, false);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -74,6 +75,7 @@ test('routes SenseNova U1.5 Lite through the image generation endpoint', async (
     assert.equal(result.body.image, 'https://images.example/test.png');
     assert.equal(captured.url, 'https://token.sensenova.cn/v1/images/generations');
     assert.equal(JSON.parse(captured.options.body).model, 'sensenova-u1.5-lite');
+    assert.equal(JSON.parse(captured.options.body).watermark, false);
   } finally {
     globalThis.fetch = originalFetch;
   }

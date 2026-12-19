@@ -216,7 +216,7 @@ export async function createImage(body, env = {}, request) {
   if (!provider.apiKey.trim()) return jsonError(503, '当前图片模型暂不可用，请换一个模型或稍后再试。');
   if (rateLimit('images', requestIp(request))) return jsonError(429, '图片生成请求太频繁了，请稍等一分钟再试。');
 
-  const payload = { model: model.id, prompt, size: '1024x1024', n: 1 };
+  const payload = { model: model.id, prompt, size: '1024x1024', n: 1, watermark: false };
   let response;
   try {
     response = await fetch(provider.baseUrl + '/images/generations', {
