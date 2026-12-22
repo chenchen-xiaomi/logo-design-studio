@@ -18,7 +18,7 @@ Logo Design Studio 帮助创作者把产品价值转成亲切、容易识别的�
 
 产品资料和生成提示词会发送给所选模型服务商，以完成方向构思或图像生成。Cloudflare 线上体验由服务端保存模型 Key，网页不会拿到这些密钥。作品库保存在当前浏览器，没有账号和跨设备同步；用户可以下载 PNG 或导出 JSON 备份。
 
-线上体验地址：[https://logo-design-studio.pages.dev](https://logo-design-studio.pages.dev)
+线上体验地址：[https://logo-design-studio.us.ci](https://logo-design-studio.us.ci)（备用：[https://logo-design-studio.pages.dev](https://logo-design-studio.pages.dev)）
 
 ## GitHub 仓库 About 文案
 
@@ -28,7 +28,7 @@ Logo Design Studio：把产品故事变成品牌角色，用 AI 构思三个方�
 
 **网站**
 
-https://logo-design-studio.pages.dev
+https://logo-design-studio.us.ci
 
 **Topics**
 
